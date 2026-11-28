@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>З прийдешніми зимовими святами!</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 110%, rgba(112, 194, 220, .38), transparent 48%),
+        radial-gradient(circle at 15% 18%, rgba(96, 155, 201, .22), transparent 28%),
+        linear-gradient(145deg, #06172f 0%, #102d50 48%, #173e60 100%);
+    }
+    .stars {
+      position: fixed; inset: 0; pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 12% 22%, #fff 50%, transparent 60%),
+        radial-gradient(1.5px 1.5px at 76% 17%, #fff 50%, transparent 60%),
+        radial-gradient(2px 2px at 88% 66%, #d9f5ff 50%, transparent 60%),
+        radial-gradient(1px 1px at 33% 75%, #fff 50%, transparent 60%),
+        radial-gradient(1.5px 1.5px at 58% 38%, #fff 50%, transparent 60%);
+      opacity: .75;
+    }
+    .scene {
+      position: relative;
+      width: min(920px, 92vw);
+      min-height: min(650px, 90vh);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      padding: clamp(28px, 6vw, 64px) 20px 20px;
+      isolation: isolate;
+    }
+    .glow {
+      position: absolute; z-index: -1;
+      width: min(620px, 85vw); height: 420px;
+      top: 70px; left: 50%; transform: translateX(-50%);
+      background: radial-gradient(ellipse, rgba(119, 213, 235, .16), transparent 68%);
+      filter: blur(10px);
+    }
+    .class-greeting {
+      margin: 0 0 22px;
+      color: #ffe8a6;
+      font-family: "Georgia", "Palatino Linotype", serif;
+      font-size: clamp(27px, 5vw, 48px);
+      font-weight: 700;
+      letter-spacing: .035em;
+      line-height: 1.15;
+      text-shadow: 0 0 12px rgba(255, 220, 130, .45), 0 4px 18px rgba(0,0,0,.35);
+    }
+    .eyebrow {
+      margin: 0 0 14px;
+      color: #bfeeff;
+      font-size: clamp(12px, 2vw, 15px);
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 780px;
+      margin: 0;
+      font-size: clamp(34px, 6.3vw, 68px);
+      line-height: 1.08;
+      font-weight: 800;
+      text-shadow: 0 5px 25px rgba(0,0,0,.28);
+    }
+    h1 span { color: #b9f0ff; }
+    .message {
+      max-width: 620px;
+      margin: 20px auto 0;
+      color: #e3f6ff;
+      font-size: clamp(15px, 2.2vw, 19px);
+      line-height: 1.65;
+    }
+    .tree-wrap {
+      position: relative;
+      width: 260px;
+      height: 300px;
+      margin-top: 22px;
+      filter: drop-shadow(0 18px 20px rgba(0,0,0,.24));
+    }
+    .tree { position: absolute; inset: 0; }
+    .star {
+      position: absolute; z-index: 3; top: 0; left: 50%;
+      transform: translateX(-50%);
+      color: #ffe9a6; font-size: 39px;
+      text-shadow: 0 0 12px #ffd86b, 0 0 28px #ffcf55;
+      animation: twinkle 1.8s ease-in-out infinite alternate;
+    }
+    .layer {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: solid transparent; border-right: solid transparent;
+      border-bottom: solid #167b69;
+      filter: drop-shadow(0 5px 0 rgba(4, 52, 49, .3));
+    }
+    .l1 { top: 35px; border-left-width: 54px; border-right-width: 54px; border-bottom-width: 85px; }
+    .l2 { top: 82px; border-left-width: 83px; border-right-width: 83px; border-bottom-width: 112px; border-bottom-color: #116b5d; }
+    .l3 { top: 140px; border-left-width: 112px; border-right-width: 112px; border-bottom-width: 125px; border-bottom-color: #0d5c52; }
+    .trunk {
+      position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+      width: 35px; height: 48px; border-radius: 3px 3px 0 0;
+      background: linear-gradient(90deg, #75452e, #a66b43, #68402d);
+    }
+    .ornament {
+      position: absolute; z-index: 2; width: 13px; height: 13px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff 10%, currentColor 45%);
+      box-shadow: 0 0 10px currentColor;
+      animation: twinkle 2s ease-in-out infinite alternate;
+    }
+    .ornament.sm { width: 10px; height: 10px; }
+    .ornament.lg { width: 15px; height: 15px; }
+
+    /* Верхній ярус */
+    .o1  { top: 68px;  left: 124px; color: #ffdb75; animation-delay: 0.1s; }
+    .o2  { top: 92px;  left: 103px; color: #ff8290; animation-delay: 0.5s; }
+    .o3  { top: 96px;  left: 144px; color: #8ee5ff; animation-delay: 0.9s; }
+    .o4  { top: 108px; left: 122px; color: #d59bff; animation-delay: 1.3s; }
+
+    /* Середній ярус */
+    .o5  { top: 125px; left: 83px;  color: #ff8290; animation-delay: 0.3s; }
+    .o6  { top: 134px; left: 115px; color: #7dffb3; animation-delay: 1.1s; }
+    .o7  { top: 145px; left: 158px; color: #8ee5ff; animation-delay: 0.7s; }
+    .o8  { top: 158px; left: 74px;  color: #ffdb75; animation-delay: 1.5s; }
+    .o9  { top: 164px; left: 132px; color: #ff8290; animation-delay: 0.2s; }
+    .o10 { top: 172px; left: 175px; color: #d59bff; animation-delay: 1.0s; }
+
+    /* Нижній ярус */
+    .o11 { top: 190px; left: 108px; color: #ffdb75; animation-delay: 0.4s; }
+    .o12 { top: 196px; left: 65px;  color: #8ee5ff; animation-delay: 1.2s; }
+    .o13 { top: 205px; left: 142px; color: #7dffb3; animation-delay: 0.8s; }
+    .o14 { top: 213px; left: 169px; color: #ff8290; animation-delay: 1.6s; }
+    .o15 { top: 232px; left: 75px;  color: #8ee5ff; animation-delay: 0.6s; }
+    .o16 { top: 236px; left: 120px; color: #d59bff; animation-delay: 1.4s; }
+    .o17 { top: 242px; left: 186px; color: #ffdb75; animation-delay: 0.9s; }
+
+    .garland {
+      position: absolute; z-index: 2; left: 50%; top: 112px;
+      width: 125px; height: 95px; transform: translateX(-50%) rotate(8deg);
+      border-bottom: 2px dotted #ffe59a; border-radius: 0 0 50% 50%;
+      opacity: .9;
+    }
+    .garland.g2 {
+      top: 62px;
+      width: 78px; height: 58px;
+      transform: translateX(-50%) rotate(-7deg);
+    }
+    .garland.g3 {
+      top: 165px;
+      width: 175px; height: 85px;
+      transform: translateX(-50%) rotate(-5deg);
+    }
+    .ground {
+      position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
+      width: min(650px, 85vw); height: 34px; border-radius: 50%;
+      background: rgba(220, 247, 255, .16); filter: blur(8px);
+    }
+    .footer {
+      margin-top: 6px; color: #b8dce9; font-size: 13px; letter-spacing: .08em;
+    }
+    .snowflake {
+      position: fixed; top: -30px; z-index: 5; pointer-events: none;
+      color: #fff; opacity: .9; user-select: none;
+      text-shadow: 0 0 8px rgba(220,245,255,.7);
+      animation-name: fall, sway;
+      animation-timing-function: linear, ease-in-out;
+      animation-iteration-count: 1, infinite;
+    }
+    @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+    @keyframes sway { 0%,100% { margin-left: -12px; } 50% { margin-left: 14px; } }
+    @keyframes twinkle { from { opacity: .72; } to { opacity: 1; filter: brightness(1.35); } }
+    @media (max-height: 700px) {
+      .scene { padding-top: 24px; }
+      .tree-wrap { transform: scale(.78); transform-origin: top center; margin-top: 8px; margin-bottom: -55px; }
+      .message { margin-top: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .snowflake, .star, .ornament { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <main class="scene">
+    <div class="glow"></div>
+    <p class="class-greeting">Вас вітає 2-А клас</p>
+    <p class="eyebrow">Час тепла, добра та дива</p>
+    <h1>З прийдешніми<br><span>зимовими святами!</span></h1>
+    <p class="message">
+      Нехай ця чарівна зима принесе у ваш дім затишок,
+      щирі усмішки, мир і здійснення найзаповітніших мрій.
+      Бажаємо світла в серці та справжнього святкового дива!
+    </p>
+
+    <div class="tree-wrap" aria-label="Святкова ялинка">
+      <div class="star">★</div>
+      <div class="tree">
+        <div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div>
+        <div class="garland g2"></div>
+        <div class="garland"></div>
+        <div class="garland g3"></div>
+        <i class="ornament sm o1"></i><i class="ornament o2"></i><i class="ornament sm o3"></i>
+        <i class="ornament o4"></i><i class="ornament o5"></i><i class="ornament sm o6"></i>
+        <i class="ornament lg o7"></i><i class="ornament o8"></i><i class="ornament sm o9"></i>
+        <i class="ornament o10"></i><i class="ornament lg o11"></i><i class="ornament sm o12"></i>
+        <i class="ornament o13"></i><i class="ornament lg o14"></i><i class="ornament o15"></i>
+        <i class="ornament sm o16"></i><i class="ornament o17"></i>
+        <div class="trunk"></div>
+      </div>
+    </div>
+    <div class="ground"></div>
+    <p class="footer">✨ Нехай свята будуть щасливими! ✨</p>
+  </main>
+
+  <script>
+    const symbols = ["❄", "❅", "❆", "✧"];
+    function makeSnowflake() {
+      const flake = document.createElement("span");
+      flake.className = "snowflake";
+      flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      flake.style.left = Math.random() * 100 + "vw";
+      flake.style.fontSize = (12 + Math.random() * 19) + "px";
+      flake.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+      const duration = 7 + Math.random() * 9;
+      flake.style.animationDuration = duration + "s, " + (2 + Math.random() * 3) + "s";
+      document.body.appendChild(flake);
+      setTimeout(() => flake.remove(), duration * 1000);
+    }
+    for (let i = 0; i < 38; i++) {
+      setTimeout(makeSnowflake, Math.random() * 7000);
+    }
+    setInterval(makeSnowflake, 260);
+  </script>
+</body>
+</html>
