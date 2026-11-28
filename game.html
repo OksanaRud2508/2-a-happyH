@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Спіймай сніжинки!</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    background: linear-gradient(#092b55, #1879a8, #b9e8f5);
+    height: 100vh;
+    color: white;
+}
+
+.game {
+    height: 100vh;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+}
+
+/* Місяць */
+.moon {
+    position: absolute;
+    top: 100px;
+    right: 12%;
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: #fff5c4;
+    box-shadow: 0 0 40px #fff5c4;
+}
+
+/* Заголовок */
+header {
+    position: relative;
+    z-index: 3;
+    padding: 25px 10px;
+    text-shadow: 2px 3px 5px #123;
+}
+
+h1 {
+    font-size: clamp(27px, 5vw, 46px);
+    margin-bottom: 10px;
+}
+
+.instructions {
+    font-size: 18px;
+}
+
+.score {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 12px 25px;
+    border-radius: 30px;
+    background: #06365e;
+    border: 2px solid white;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.progress-box {
+    width: 280px;
+    max-width: 80%;
+    height: 13px;
+    background: #ffffff70;
+    margin: 12px auto;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#progress {
+    width: 0%;
+    height: 100%;
+    background: #ffe36e;
+    transition: .3s;
+}
+
+/* Сніжинки */
+.snowflake {
+    position: absolute;
+    top: -50px;
+    z-index: 2;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+    user-select: none;
+    text-shadow: 0 0 12px white;
+    animation: fall linear forwards;
+    transition: transform .15s;
+}
+
+.snowflake:hover {
+    transform: scale(1.5);
+}
+
+@keyframes fall {
+    to {
+        top: 110vh;
+        transform: rotate(360deg);
+    }
+}
+
+/* Сніг на землі */
+.snow-ground {
+    position: absolute;
+    bottom: 0;
+    height: 90px;
+    width: 100%;
+    background: white;
+    border-radius: 50% 50% 0 0;
+}
+
+/* Подарунок */
+#gift {
+    display: none;
+    position: absolute;
+    z-index: 5;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 140px;
+    cursor: pointer;
+    animation: bounce 1s infinite alternate;
+}
+
+@keyframes bounce {
+    to {
+        transform: translate(-50%, -60%) rotate(8deg) scale(1.1);
+    }
+}
+
+#gift-hint {
+    display: none;
+    position: absolute;
+    z-index: 5;
+    top: 68%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 23px;
+    font-weight: bold;
+    white-space: nowrap;
+    text-shadow: 2px 2px 5px #123;
+}
+
+/* Вікно привітання */
+#message {
+    display: none;
+    position: absolute;
+    z-index: 10;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 480px;
+    padding: 30px 20px;
+    border: 5px solid #ffe36e;
+    border-radius: 25px;
+    background: white;
+    color: #17436a;
+    box-shadow: 0 10px 50px #001b38aa;
+}
+
+#message h2 {
+    color: #d13d68;
+    font-size: 30px;
+}
+
+#message p {
+    font-size: 19px;
+    line-height: 1.6;
+}
+
+button {
+    background: #17699a;
+    color: white;
+    border: none;
+    padding: 13px 25px;
+    border-radius: 30px;
+    font-size: 17px;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+button:hover {
+    background: #0b456f;
+}
+
+#restart {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    z-index: 6;
+}
+
+@media(max-width: 600px) {
+    header {
+        padding-top: 65px;
+    }
+
+    .instructions {
+        font-size: 15px;
+    }
+
+    #gift {
+        font-size: 110px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game" id="game">
+
+    <div class="moon"></div>
+
+    <button id="restart" onclick="resetGame()">
+        ↻ Почати спочатку
+    </button>
+
+    <header>
+        <h1>❄️ Спіймай сніжинки! ❄️</h1>
+
+        <p class="instructions">
+            Натискай на сніжинки, щоб зібрати 100 балів!
+        </p>
+
+        <div class="score">
+            ⭐ Бали: <span id="score">0</span> / 100
+        </div>
+
+        <div class="progress-box">
+            <div id="progress"></div>
+        </div>
+    </header>
+
+    <div class="snow-ground"></div>
+
+    <!-- Подарунок -->
+    <div id="gift" onclick="openGift()">
+        🎁
+    </div>
+
+    <div id="gift-hint">
+        ✨ Натисни на подарунок! ✨
+    </div>
+
+    <!-- Привітання -->
+    <div id="message">
+        <h2>🎄 Зі святами! 🎄</h2>
+
+        <p>
+            Вітаємо з прийдешніми зимовими святами!
+            Нехай кожен день буде сповнений радості,
+            добра, щирих усмішок та приємних сюрпризів!
+            Бажаємо миру, щастя, здоров'я
+            та здійснення найзаповітніших мрій!
+        </p>
+
+        <div style="font-size:45px">
+            🎅 ⭐ 🎄 🎁
+        </div>
+
+        <button onclick="resetGame()">
+            Грати ще раз
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+// Елементи гри
+const game = document.getElementById("game");
+const scoreText = document.getElementById("score");
+const progress = document.getElementById("progress");
+const gift = document.getElementById("gift");
+const giftHint = document.getElementById("gift-hint");
+const message = document.getElementById("message");
+
+let score = 0;
+let playing = true;
+
+// Створення сніжинок
+function createSnowflake() {
+
+    if (!playing) return;
+
+    const snowflake = document.createElement("div");
+
+    snowflake.className = "snowflake";
+
+    const symbols = ["❄", "❅", "❆"];
+
+    snowflake.textContent =
+        symbols[Math.floor(Math.random() * symbols.length)];
+
+    snowflake.style.left =
+        Math.random() * 95 + "vw";
+
+    snowflake.style.fontSize =
+        (22 + Math.random() * 22) + "px";
+
+    const duration = 4 + Math.random() * 4;
+
+    snowflake.style.animationDuration =
+        duration + "s";
+
+    // Ловимо сніжинку кліком
+    snowflake.addEventListener("click", function(event) {
+
+        event.stopPropagation();
+
+        if (!playing) return;
+
+        score++;
+
+        scoreText.textContent = score;
+
+        progress.style.width = score + "%";
+
+        snowflake.remove();
+
+        // Перевірка результату
+        if (score >= 10) {
+            winGame();
+        }
+
+    });
+
+    game.appendChild(snowflake);
+
+    // Видаляємо сніжинку після падіння
+    setTimeout(() => {
+        snowflake.remove();
+    }, duration * 1000);
+
+}
+
+// Запускаємо створення сніжинок
+let snowTimer = setInterval(createSnowflake, 350);
+
+// Перемога
+function winGame() {
+
+    playing = false;
+
+    // Прибираємо всі сніжинки
+    document.querySelectorAll(".snowflake").forEach(
+        snow => snow.remove()
+    );
+
+    gift.style.display = "block";
+    giftHint.style.display = "block";
+
+}
+
+// Відкриття подарунка
+function openGift() {
+
+    gift.style.display = "none";
+    giftHint.style.display = "none";
+
+    message.style.display = "block";
+
+}
+
+// Перезапуск гри
+function resetGame() {
+
+    score = 0;
+    playing = true;
+
+    scoreText.textContent = "0";
+    progress.style.width = "0%";
+
+    gift.style.display = "none";
+    giftHint.style.display = "none";
+    message.style.display = "none";
+
+    document.querySelectorAll(".snowflake").forEach(
+        snow => snow.remove()
+    );
+
+}
+
+</script>
+
+</body>
+</html>
